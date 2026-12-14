@@ -5,7 +5,7 @@
   "units": "m",
   "conversion": "(X,Y,Z) -> (X,Z,-Y)",
   "generator": "tools/extract.py",
-  "distribution": "local-review-only",
+  "distribution": "repository-included",
   "files": {
     "corridor-02.glb": "91e80c98080bfdec0223f8317f67c7da58720ae358354c5d0c1a8c1594bdcd8f",
     "shaft.glb": "d46f663b66fee851e4da6791334482a7c2c20b21a638a2183bd945ee1c3894f7",

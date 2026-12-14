@@ -4,9 +4,11 @@
 
 ## 运行
 
-推荐 Node.js 22.22 和 npm 10。已附三份本地评审用结构模型，启动和构建无需 Unity、Blender 或原素材盘。
+推荐 Node.js 22.22 和 npm 10。仓库包含三份第一阶段白模，启动和构建无需 Unity、Blender 或原素材盘。
 
 ```sh
+git clone https://github.com/LKC218/btw-threejs.git
+cd btw-threejs
 npm ci
 npm run dev
 ```
@@ -38,4 +40,8 @@ npm run preview
 
 仅在更新结构模型时将 `.env.example` 复制为 `.env.local`，填入 Unity 工程目录、Pt_edit 根目录和 Blender 可执行文件路径。已在 Blender 5.3.1 上验证。执行 `npm run assets:audit` 核对源文件，再用 `npm run assets:build` 生成三份 GLB 和踏步坐标。复核变化后更新资源清单并重新校验。
 
-项目仅供本地评审。公开发布前逐项核实模型、贴图及其他第三方内容的分发范围。
+## 资源范围
+
+仓库中的三份 GLB 仅包含过渡走道、竖井和走廊 2 的结构网格。灯光、标牌和白模材质由前端代码生成。Unity、Blender 和 Substance 源工程、原始贴图及本机路径均未上传。
+
+如需复用或再分发模型，请先联系项目作者确认授权。
