@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#11191d" />
+    <title>BTW · 地堡漫游</title>
+  </head>
+  <body>
+    <canvas id="view" tabindex="0" aria-label="地堡第一人称场景"></canvas>
+    <div id="shade"></div>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 40 36" width="37" fill="currentColor">
+          <path d="M0 32 16 4h8L8 32zm12 0L26 8l4 7-10 17zm12 0 8-14 8 14z" /></svg
+        >BTW
+      </div>
+      <div class="edition"><i></i>空间白模 <span>/</span> 01</div>
+    </header>
+    <main>
+      <div class="overline">BUNKER &nbsp; / &nbsp; WALKTHROUGH</div>
+      <h1>地堡漫游</h1>
+      <div class="route">过渡走道 <b>→</b> 竖井 <b>→</b> 走廊 2</div>
+      <div class="actions">
+        <button id="go" disabled>正在装载…</button>
+        <button id="tour" disabled><span>▷</span> 自动巡游</button>
+      </div>
+      <div id="msg" role="status"></div>
+    </main>
+    <section id="hud" hidden>
+      <div id="cross"></div>
+      <div id="readout"><strong id="location"></strong><small id="height"></small></div>
+      <div id="progress"><div></div></div>
+      <div id="mode"></div>
+      <button id="pause">暂停</button>
+    </section>
+    <footer>
+      <div id="jump">
+        <div class="caption">起点选择</div>
+        <nav></nav>
+      </div>
+      <div class="controls">WASD 移动　 Shift 加速　 R 复位　 Esc 暂停</div>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
