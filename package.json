@@ -10,13 +10,14 @@
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build --base=./",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test": "node --experimental-strip-types --test tests/unit/*.test.mjs",
     "check": "tsc --noEmit && npm test && node tools/check.mjs",
     "assets:audit": "node tools/source.mjs audit",
     "assets:build": "node tools/source.mjs build"
   },
   "dependencies": {
-    "three": "0.180.0"
+    "three": "0.180.0",
+    "three-mesh-bvh": "^0.9.2"
   },
   "devDependencies": {
     "@types/three": "0.180.0",

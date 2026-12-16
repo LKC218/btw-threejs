@@ -1,14 +1,93 @@
 {
-  "version": 1,
-  "source": "Reserve_Base_basement_transition/Test_TexLt.blend",
-  "scene": "Scene",
+  "version": 2,
+  "source": {
+    "transition-01": [
+      "Reserve_Base_basement_transition/Test_TexLt.blend",
+      "GLB-UE/BTW_走廊",
+      "Assets/Scenes/BTW.unity",
+      "Assets/Arts/GLB/SM_Fluorescent_stick/Meshes/SM_Fluorescent_stick.asset"
+    ],
+    "shaft": [
+      "Reserve_Base_basement_transition/Test_TexLt.blend",
+      "GLB-UE/BTW_竖井",
+      "Assets/Scenes/BTW-2.unity",
+      "Assets/Arts/GLB/SM_Fluorescent_stick/Meshes/SM_Fluorescent_stick.asset"
+    ],
+    "corridor-02": [
+      "Reserve_Base_basement_transition/Test_TexLt.blend",
+      "GLB-UE/BTW_走廊2",
+      "Assets/Scenes/BTW-3.unity",
+      "Assets/Arts/GLB/SM_Fluorescent_stick/Meshes/SM_Fluorescent_stick.asset"
+    ],
+    "corridor-art": [
+      "Assets/Scenes/BTW-3.unity",
+      "Assets/Scenes/BTW-3/Lightmap-0_comp_light.exr",
+      "Assets/Scenes/BTW-3/Lightmap-1_comp_light.exr",
+      "Assets/Arts/GLB/BTW_走廊2",
+      "Assets/Arts/GLB/SM_Fluorescent_stick",
+      "Assets/Scenes/BTW-3/BTW-3 Baking Set.asset",
+      "Assets/Scenes/BTW-3/BTW-3 Baking Set.CellSupportData.bytes",
+      "Assets/Scenes/BTW-3/BTW-3 Baking Set-Default.CellData.bytes",
+      "Assets/Scenes/BTW-3/ReflectionProbe-0.exr",
+      "Assets/Scenes/BTW-3/ReflectionProbe-1.exr",
+      "Assets/Scenes/BTW-3/ReflectionProbe-2.exr"
+    ],
+    "transition-art": [
+      "Assets/Scenes/BTW.unity",
+      "Assets/Scenes/BTW/Lightmap-0_comp_light.exr",
+      "Assets/Scenes/BTW/Lightmap-1_comp_light.exr",
+      "Assets/Arts/GLB/地堡_竖井",
+      "Assets/Arts/GLB/地堡_过渡走道1",
+      "Assets/Arts/GLB/SM_Fluorescent_stick",
+      "Assets/Arts/Material/E_1.mat",
+      "Assets/Scenes/BTW/BTW Baking Set.asset",
+      "Assets/Scenes/BTW/BTW Baking Set.CellSupportData.bytes",
+      "Assets/Scenes/BTW/BTW Baking Set-Default.CellData.bytes",
+      "Assets/Scenes/BTW/ReflectionProbe-0.exr",
+      "Assets/Scenes/BTW/ReflectionProbe-1.exr",
+      "Assets/Scenes/BTW/ReflectionProbe-2.exr"
+    ],
+    "shaft-art": [
+      "Assets/Scenes/BTW-2.unity",
+      "Assets/Scenes/BTW-2/Lightmap-0_comp_light.exr",
+      "Assets/Scenes/BTW-2/Lightmap-1_comp_light.exr",
+      "Assets/Scenes/BTW-2/Lightmap-2_comp_light.exr",
+      "Assets/Scenes/BTW-2/Lightmap-3_comp_light.exr",
+      "Assets/Scenes/BTW-2/Lightmap-4_comp_light.exr",
+      "Assets/Arts/GLB/地堡_竖井",
+      "Assets/Arts/GLB/地堡_过渡走道1",
+      "Assets/Arts/GLB/SM_Fluorescent_stick",
+      "Assets/Arts/Material/E_1.mat",
+      "Assets/Arts/Material/Water1.mat",
+      "Assets/Arts/Tex/zz_1.png",
+      "Assets/Samples/Shader Graph/17.2.0/Production Ready Shaders/Weather/Rain/Textures/puddle_norm.png",
+      "Assets/Scenes/BTW-2/BTW-2 Baking Set.asset",
+      "Assets/Scenes/BTW-2/BTW-2 Baking Set.CellSupportData.bytes",
+      "Assets/Scenes/BTW-2/BTW-2 Baking Set-Default.CellData.bytes",
+      "Assets/Scenes/BTW-2/ReflectionProbe-0.exr",
+      "Assets/Scenes/BTW-2/ReflectionProbe-1.exr",
+      "Assets/Scenes/BTW-2/ReflectionProbe-2.exr"
+    ]
+  },
+  "scene": "Blender Scene / GLB default scene",
   "units": "m",
-  "conversion": "(X,Y,Z) -> (X,Z,-Y)",
-  "generator": "tools/extract.py",
-  "distribution": "repository-included",
+  "conversion": "Blender (X,Y,Z) -> (X,Z,-Y); GLB world; Unity (X,Y,Z) -> (X,Y,-Z)",
+  "generator": "tools/blender/extract.py",
+  "distribution": "local-review-only; redistribution unverified",
   "files": {
-    "corridor-02.glb": "91e80c98080bfdec0223f8317f67c7da58720ae358354c5d0c1a8c1594bdcd8f",
-    "shaft.glb": "d46f663b66fee851e4da6791334482a7c2c20b21a638a2183bd945ee1c3894f7",
-    "transition-01.glb": "64d2602191221cfc840b86e91a35d7a475183503196991b3be49ea3ad8337d8c"
-  }
+    "corridor-02.glb": "d92b9cecfd456dd41235044054f17310ad4eecf8ff73f2d01c7f38fd8d18edc9",
+    "shaft.glb": "acb046145ca9deaa94584ae8583ed614b1781a35190efad006166185ff2827d4",
+    "transition-01.glb": "5db1d91c620301dba65daf2a540d78169e387223edffda0fe35425a72c9971df",
+    "corridor-art.bin": "f7621026d31b630c5c99103036fb8e2b35397f6f285f0c7018e37e60bf454d64",
+    "transition-art.bin": "bbe3ce9a7f2fa00f06c472d18cca5226d19d7b8fd0f168bbca80a1f7aead88d1",
+    "shaft-art.bin": "0cf811a5f9f047fececbc634e97724073f2533e52e75dba9091b6fb57a972981"
+  },
+  "artGenerator": [
+    "tools/unity/unity-review.py",
+    "tools/unity/CorridorReview.cs",
+    "tools/pack/corridor.py",
+    "tools/pack/ripples.py",
+    "tools/pack/lighting.py",
+    "tools/pack/textures.py"
+  ]
 }

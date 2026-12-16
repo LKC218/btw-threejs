@@ -3,44 +3,179 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#11191d" />
+    <meta name="theme-color" content="#0b0c0e" />
     <title>BTW · 地堡漫游</title>
   </head>
   <body>
-    <canvas id="view" tabindex="0" aria-label="地堡第一人称场景"></canvas>
-    <div id="shade"></div>
-    <header>
-      <div class="brand">
-        <svg viewBox="0 0 40 36" width="37" fill="currentColor">
-          <path d="M0 32 16 4h8L8 32zm12 0L26 8l4 7-10 17zm12 0 8-14 8 14z" /></svg
-        >BTW
-      </div>
-      <div class="edition"><i></i>空间白模 <span>/</span> 01</div>
-    </header>
+    <canvas id="view" tabindex="-1" aria-label="地堡第一人称场景"></canvas>
     <main>
-      <div class="overline">BUNKER &nbsp; / &nbsp; WALKTHROUGH</div>
-      <h1>地堡漫游</h1>
-      <div class="route">过渡走道 <b>→</b> 竖井 <b>→</b> 走廊 2</div>
-      <div class="actions">
-        <button id="go" disabled>正在装载…</button>
-        <button id="tour" disabled><span>▷</span> 自动巡游</button>
+      <div class="backdrop" aria-hidden="true"><i></i></div>
+      <div class="panel">
+        <div class="edition">BUNKER ACCESS　 /　 02</div>
+        <svg class="logo" viewBox="0 0 300 107" role="img" aria-label="BTW">
+          <path fill="#f4f2e9" d="M1 6L98 0 92 98 3 104Z" />
+          <path
+            fill="#0b0c0e"
+            fill-rule="evenodd"
+            d="M13 14H60Q92 14 83 39L72 50Q89 56 81 74Q76 91 53 91H10ZM39 30L38 43H49Q65 43 58 30ZM37 59L36 74H50Q65 71 57 59Z"
+          />
+          <g transform="rotate(8 132 55)">
+            <path fill="#c1ff00" d="M86 7H181V103H84Z" />
+            <path fill="#0b0c0e" d="M93 16H172L170 40H145L140 95H112L117 40H91Z" />
+          </g>
+          <path
+            fill="#0b0c0e"
+            stroke="#f4f2e9"
+            stroke-width="2"
+            d="M167 10L295 3 282 99 177 103Z"
+          />
+          <path
+            fill="#f4f2e9"
+            d="M174 20L202 18 204 61 220 17 243 16 246 58 260 15 288 13 257 90 229 92 226 55 211 93 184 94Z"
+          />
+          <path d="M7 66L97 59M172 75L281 66" stroke="#0b0c0e" stroke-width="2" />
+        </svg>
+        <h1><i>地</i><i>堡</i><i>漫</i><i>游</i></h1>
+        <div class="subtitle">BUNKER WALKTHROUGH</div>
+        <div class="actions">
+          <button id="go" disabled>正在装载…</button><button id="tour" disabled>自动巡游</button>
+        </div>
       </div>
       <div id="msg" role="status"></div>
+      <div class="camera">
+        ◉　<span id="preview-label">起点预览</span>　/　<span id="counter"></span>
+      </div>
+      <div class="settings">
+        <button id="sound" title="V 切换声音">声音 开</button>
+        <select id="quality" aria-label="画质（切换会重新加载）" title="画质（切换会重新加载）">
+          <option value="auto">自动画质</option>
+          <option value="high">高画质</option>
+          <option value="lite">低显存</option>
+        </select>
+      </div>
+      <div id="ticket" class="paper">
+        <strong id="serial"></strong>
+        <div><small id="elevation"></small><b id="destination"></b><i class="code"></i></div>
+        <svg class="seal" aria-hidden="true" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="48" fill="var(--a)" stroke="#08090a" stroke-width="3" />
+          <circle cx="50" cy="50" r="40" stroke="#08090a" stroke-width="1.8" fill="none" />
+          <path id="curve" d="M19 51a31 31 0 0 1 62 0" fill="none" />
+          <text font-family="Arial" font-size="12" font-weight="900" letter-spacing="1.2">
+            <textPath href="#curve" startOffset="50%" text-anchor="middle">BTW ACCESS</textPath>
+          </text>
+          <path d="M28 62L44 34H52L36 62ZM41 62L55 38L59 46L50 62ZM55 62L62 50L70 62Z" />
+          <text
+            x="50"
+            y="76"
+            font-family="monospace"
+            font-size="11"
+            text-anchor="middle"
+            font-weight="bold"
+          >
+            ★ 02 ★
+          </text>
+        </svg>
+      </div>
+      <footer>
+        <nav aria-label="起点选择"></nav>
+        <div class="controls">
+          WASD 移动　 Shift 加速　 R 复位　 T 切换模式　 M 导览　 V 声音　 L 鼠标锁定　 H 隐藏界面　 Esc 暂停
+        </div>
+      </footer>
     </main>
     <section id="hud" hidden>
-      <div id="cross"></div>
-      <div id="readout"><strong id="location"></strong><small id="height"></small></div>
-      <div id="progress"><div></div></div>
-      <div id="mode"></div>
-      <button id="pause">暂停</button>
-    </section>
-    <footer>
-      <div id="jump">
-        <div class="caption">起点选择</div>
-        <nav></nav>
+      <div id="tag" class="sh">
+        <div class="paper" id="num"></div>
+        <div id="name" class="paper">
+          <small>BTW / ZONE <i class="code"></i></small><strong id="location"></strong>
+        </div>
+        <div id="height"><span>EL</span> <b id="height-value"></b></div>
       </div>
-      <div class="controls">WASD 移动　 Shift 加速　 R 复位　 Esc 暂停</div>
-    </footer>
+      <button id="pause" class="sh" aria-label="暂停"><span>ESC</span><i class="paper"></i></button>
+      <div id="cross"></div>
+      <div id="drag-help">按住左键转向　 L 锁定鼠标</div>
+      <button id="mode" class="sh" title="T 切换漫游模式">
+        <svg viewBox="0 0 64 64">
+          <path d="M9 3L54 1 63 43 47 62 2 54 1 20Z" fill="var(--iv)" />
+          <path
+            d="M12 6L51 4 60 42 46 59 5 52 4 21Z"
+            fill="var(--a)"
+            stroke="var(--blk)"
+            stroke-width="2"
+          />
+          <g fill="var(--blk)" id="icon"></g>
+        </svg>
+        <div class="type"><b id="modetext"></b><small id="modeen" class="paper"></small></div>
+      </button>
+      <div id="route" class="sh">
+        <div class="row">
+          <span id="next"></span><span id="pct"></span><button id="reverse">空格 ↶ 折返</button>
+        </div>
+        <div id="progress" class="track"><div id="fill"></div></div>
+      </div>
+      <button id="map" class="sh" title="打开导览图" aria-label="打开导览图">
+        <svg viewBox="0 0 70 60">
+          <path
+            d="M2 7L24 2 43 8 66 1 69 49 44 58 23 52 2 59Z"
+            fill="var(--iv)"
+            stroke="var(--blk)"
+            stroke-width="2"
+          />
+          <path d="M24 3L43 9 44 56 23 51Z" fill="#c1bcad" />
+          <path
+            d="M6 43L16 32 15 21 24 18 33 23 39 39 54 29 59 14"
+            stroke="var(--blk)"
+            fill="none"
+            stroke-width="3"
+            stroke-dasharray="5 2"
+          />
+          <path
+            d="M38 36Q22 17 35 11Q48 6 51 18Q52 24 38 36Z"
+            fill="var(--a)"
+            stroke="var(--blk)"
+            stroke-width="2"
+          />
+          <circle cx="40" cy="19" r="4" fill="var(--blk)" /></svg
+        ><span><b>M</b> 导览</span>
+      </button>
+      <div id="stamp" role="status" class="sh">
+        <div id="signed"></div>
+        <h2 id="stamp-title"></h2>
+        <p id="desc"></p>
+        <svg viewBox="0 0 50 50">
+          <circle cx="25" cy="25" r="24" fill="var(--a)" stroke="var(--blk)" stroke-width="2" />
+          <circle cx="25" cy="25" r="20" fill="none" stroke="var(--blk)" stroke-width="1.5" />
+          <path d="M9 35L21 14H27L15 35ZM19 35L29 17L32 23L25 35ZM29 35L34 26L39 35Z" />
+        </svg>
+      </div>
+    </section>
+    <dialog id="guide" class="sheet" aria-labelledby="guide-title">
+      <div class="row">
+        <h2 id="guide-title">设施导览</h2>
+        <button id="resume" autofocus>原地继续 ×</button>
+      </div>
+      <p id="here"></p>
+      <div class="diagram">
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="4"
+          aria-hidden="true"
+        >
+          <path vector-effect="non-scaling-stroke" d="M14 20H45V78H82" />
+          <path
+            vector-effect="non-scaling-stroke"
+            stroke-width="2"
+            stroke-dasharray="5 4"
+            d="M82 78V20"
+          />
+        </svg>
+        <span class="drop">↓ 28.49 m</span>
+      </div>
+      <p>点击站点切换起点。虚线通往设备间，仅供自由探索。</p>
+    </dialog>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -1,8 +1,10 @@
+import { sections } from '../src/world/assembly.ts'
 import { readFileSync } from 'node:fs'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh'
 import { Vector3, Raycaster, DoubleSide } from 'three'
-const objects = []
-for (let id of ['transition-01', 'shaft', 'corridor-02']) {
+export const objects = []
+for (let id of sections) {
   const buf = readFileSync('public/assets/' + id + '.glb')
   const { scene } = await new GLTFLoader().parseAsync(
     buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength),
@@ -11,6 +13,9 @@ for (let id of ['transition-01', 'shaft', 'corridor-02']) {
   scene.traverse((o) => {
     if (o.isMesh) {
       o.material.side = DoubleSide
+      o.userData.section = id
+      o.geometry.boundsTree = new MeshBVH(o.geometry, { indirect: true })
+      o.raycast = acceleratedRaycast
       objects.push(o)
     }
   })

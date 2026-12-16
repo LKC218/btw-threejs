@@ -1,0 +1,8 @@
+# E2E 浏览器、视觉对照与音频回归测试必需（另需本地桌面 Chrome 或 `playwright install chrome`）
+playwright==1.58.0
+pillow==12.2.0
+numpy==2.4.4
+
+# 离线源资产重建可选（仅运行 tools/pack/*.py 重打包 EXR / APV / 纹理时安装）
+opencv-python==4.13.0.92
+scipy==1.17.1

@@ -1,86 +1,72 @@
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { sample, stops, zones } from '../world/route.ts'
+import { preparePack } from './corridor.ts'
+import { demand, streamArt } from '../runtime/streaming.ts'
+import { batchSection, type Batch } from '../runtime/batches.ts'
+import { createWalker } from '../player/walk.ts'
+import { sections, type Section } from '../world/assembly.ts'
+import { sample, stops, type Node } from '../world/route.ts'
 
-export async function assemble(scene: T.Scene) {
+export async function assemble(
+  scene: T.Scene,
+  renderer: T.WebGLRenderer,
+  start: Node,
+  invalidate: () => void,
+) {
   const loader = new GLTFLoader()
-  const materials = new Map<number, T.MeshStandardMaterial>()
-  const solid = (color: number) => {
-    if (!materials.has(color))
-      materials.set(
-        color,
-        new T.MeshStandardMaterial({
-          color,
-          roughness: 0.76,
-          metalness: 0.12,
-          side: T.DoubleSide,
-          flatShading: true,
-        }),
-      )
-    return materials.get(color)!
-  }
-  await Promise.all(
-    zones.map(async ({ id }) => {
-      const { scene: section } = await loader.loadAsync('./assets/' + id + '.glb')
-      section.name = id
+  const meshes: T.Mesh[] = []
+  const white = new URLSearchParams(location.search).has('white')
+  const initialZone = white ? undefined : demand(start)[0]
+  const initController = new AbortController()
+  const initialPack = initialZone ? preparePack(initialZone, initController.signal) : null
+  initialPack?.catch(() => {})
+  let permanent: Batch[]
+  let fallbackFor: (section: Section) => Batch[]
+  let walker: ReturnType<typeof createWalker>
+  try {
+    const models = await Promise.all(
+      sections.map((id) => loader.loadAsync('./assets/' + id + '.glb')),
+    )
+    for (const [i, { scene: section }] of models.entries()) {
       section.traverse((o) => {
         if (!(o instanceof T.Mesh)) return
-        const name = o.name
-        o.material = solid(
-          /Wire/.test(name)
-            ? 0x32434d
-            : /Pipes/.test(name)
-              ? 0x66828d
-              : /Elevator/.test(name)
-                ? 0x475969
-                : /Construction002/.test(name)
-                  ? 0xffb748
-                  : /Construction/.test(name)
-                    ? 0x80939f
-                    : 0xc3cdd2,
-        )
+        o.userData.section = sections[i]
+        meshes.push(o)
       })
-      scene.add(section)
-    }),
+    }
+    permanent = buildBatches(meshes.filter(retained), !white)
+    for (const { mesh } of permanent) scene.add(mesh)
+    const fallbackCache = new Map<Section, Batch[]>()
+    fallbackFor = (section: Section) => {
+      let built = fallbackCache.get(section)
+      if (!built) {
+        built = buildBatches(meshes.filter((m) => !retained(m) && m.userData.section === section))
+        for (const { mesh } of built) scene.add(mesh)
+        fallbackCache.set(section, built)
+      }
+      return built
+    }
+    if (white) for (const section of sections) fallbackFor(section)
+    // Build collision BVHs while the initial art pack downloads/decompresses in parallel.
+    walker = createWalker(meshes)
+  } catch (error) {
+    initController.abort()
+    throw error
+  }
+  const visibility = await streamArt(
+    scene,
+    renderer,
+    permanent,
+    fallbackFor,
+    start,
+    invalidate,
+    white,
+    initialPack ? { zone: initialZone!, promise: initialPack, abort: () => initController.abort() } : null,
   )
   const cube = new T.BoxGeometry()
-  const light = new T.MeshBasicMaterial({ color: 0xf1ffff })
   const signal = new T.MeshBasicMaterial({ color: 0xd5ff66 })
-  const trim = solid(0x374952)
-  function box(
-    x: number,
-    y: number,
-    z: number,
-    w: number,
-    h: number,
-    d: number,
-    material: T.Material,
-    angle = 0,
-  ) {
-    const m = new T.Mesh(cube, material)
-    m.scale.set(w, h, d)
-    m.position.set(x, y, z)
-    m.rotation.y = angle
-    scene.add(m)
-  }
-  for (let x = 31.5; x < 42.6; x += 2.65) {
-    for (const side of [-1, 1]) {
-      box(x, 14.08, 180.265 + side * 1.245, 0.12, 2.98, 0.09, trim)
-      box(x, 15.22, 180.265 + side * 1.16, 0.17, 0.5, 0.19, trim)
-      box(x + 0.98, 15.01, 180.265 + side * 1.08, 1.75, 0.065, 0.095, light)
-    }
-    box(x, 15.47, 180.265, 0.125, 0.14, 2.52, trim)
-  }
-  for (const z of [179.03, 181.5]) {
-    box(35.95, 12.71, z, 13.27, 0.23, 0.09, trim)
-    box(35.95, 12.86, z, 13.27, 0.024, 0.096, signal)
-  }
-  box(29.25, 14.05, 180.25, 0.14, 3, 2.58, trim)
-  // The observation window is a separate source object outside the shell.
-  box(44.51, 12.563, 180.25, 0.67, 0.054, 4.03, solid(0x6a828e))
-  placeSigns(scene)
-  const a = sample(stops.end)
-  box(a.x + 0.95, a.y + 1.5, a.z - 1.64, 6.3, 3, 0.16, trim, -Math.PI / 6)
+  placeSigns(scene, white)
+  if (!white) signal.color.multiplyScalar(0.085)
   // Inset floor markers share one draw call. Lift them slightly above the steps.
   const marks = new T.InstancedMesh(cube, signal, 240)
   const dummy = new T.Object3D()
@@ -98,7 +84,7 @@ export async function assemble(scene: T.Scene) {
   marks.count = n
   scene.add(marks)
   scene.background = new T.Color(0x15232c)
-  scene.fog = new T.FogExp2(0x243741, 0.047)
+  scene.fog = new T.FogExp2(0x243741, 0.035)
   scene.add(new T.HemisphereLight(0xe7f6ff, 0xa4b8ce, 1.04))
   for (const [x, y, z, c, power] of [
     [33, 14.9, 180.3, 0xd8f3ff, 8],
@@ -108,18 +94,23 @@ export async function assemble(scene: T.Scene) {
     [58.5, -1, 180, 0x93dfff, 140],
     [63, -13.8, 171, 0xffcb95, 18],
     [69, -13.8, 161, 0xabeaff, 18],
+    [57.5, -13.5, 163, 0xffe0b0, 18],
   ]) {
-    const l = new T.PointLight(c, power, power > 100 ? 20 : 9, 1.7)
+    const l = new T.PointLight(
+      c,
+      !white && z < 165 ? power * 1.35 : power,
+      power > 100 ? 20 : 9,
+      1.7,
+    )
     l.position.set(x, y, z)
     scene.add(l)
   }
   const head = new T.PointLight(0xf4f7ff, 4, 7, 1.4)
   scene.add(head)
-  return head
+  return { head, walker, visibility }
 }
 
-function placeSigns(scene: T.Scene) {
-  // The closed junctions use the same datum as the corridor, not local door pivots.
+function placeSigns(scene: T.Scene, white: boolean) {
   const angle = Math.PI / 6
   function sign(
     x: number,
@@ -153,10 +144,89 @@ function placeSigns(scene: T.Scene) {
     mesh.rotation.y = rot
     scene.add(mesh)
   }
-  sign(32.825, 14.05, 181.525, Math.PI, '01   过渡走道', 'SHAFT    ←    16 M', 1.92)
-  sign(40.775, 13.88, 179.005, 0, '01   过渡走道', '08 M    →    SHAFT', 1.92)
-  sign(57.04, 14.12, 180.17, -Math.PI / 2, '02   竖井  →', 'STAIRS   /   -28.49 M', 2.25)
-  sign(62.77, -14.38, 165.12, Math.PI / 2 + angle, '设备间', 'UTILITY   /   CLOSED')
-  sign(70.99, -14.38, 162.36, -Math.PI / 2 + angle, '更衣室', 'LOCKERS   /   CLOSED')
-  sign(74.3, -14.38, 152.42, -angle, 'A 区  ·  待接入', 'BLOCK A   /   CLOSED', 2.3)
+  if (white) {
+    sign(34.1, 14.05, 181.525, Math.PI, '01   过渡走道', 'SHAFT    ←    15 M', 1.92)
+    sign(40.775, 13.88, 179.005, 0, '01   过渡走道', '08 M    →    SHAFT', 1.92)
+    sign(57.04, 14.12, 180.17, -Math.PI / 2, '02   竖井  →', 'STAIRS   /   -28.49 M', 2.25)
+  }
+  sign(62.59, -13.34, 165.14, Math.PI / 2 + angle, '设备间', 'UTILITY', 1.15)
+}
+
+function retained(mesh: T.Mesh) {
+  const { section, original } = mesh.userData
+  return (
+    section === 'corridor-02' &&
+    original.startsWith('Bunker_Door') &&
+    original !== 'Bunker_Door_B_01_R_220-110.008'
+  )
+}
+
+function structuralLayers(meshes: T.Mesh[], art: boolean) {
+  return {
+    permanent: buildBatches(meshes.filter(retained), art),
+    fallback: buildBatches(meshes.filter((m) => !retained(m))),
+  }
+}
+
+export function sceneBatches(meshes: T.Mesh[], art: Batch[]) {
+  const { permanent, fallback } = structuralLayers(meshes, !!art.length)
+  const replaced = new Set(art.map((b) => b.section))
+  return [...permanent, ...fallback.filter((b) => !replaced.has(b.section)), ...art]
+}
+
+export function buildBatches(meshes: T.Mesh[], art = false) {
+  const materials = new Map<number, T.MeshStandardMaterial>()
+  const solid = (color: number, metalness = 0.12) => {
+    if (!materials.has(color))
+      materials.set(
+        color,
+        new T.MeshStandardMaterial({
+          color,
+          roughness: art ? 0.82 - metalness * 0.44 : 0.76,
+          metalness,
+          side: T.DoubleSide,
+          flatShading: true,
+        }),
+      )
+    return materials.get(color)!
+  }
+  const glass = new T.MeshStandardMaterial({
+    color: 0x799397,
+    roughness: 0.3,
+    transparent: true,
+    opacity: 0.32,
+    depthWrite: false,
+    side: T.DoubleSide,
+  })
+  const glow = new T.MeshBasicMaterial({ color: 0xfff8df, side: T.DoubleSide })
+  for (const mesh of meshes) {
+    const name = mesh.userData.original
+    if (art && mesh.userData.section === 'corridor-02' && name.startsWith('Bunker_Door'))
+      mesh.material = solid(name.includes('_Door.') ? 0x313835 : 0x464e4e)
+    else if (/Elevator\.002/.test(name)) mesh.material = glass
+    else if (
+      /^SM_(glass|lamp|EPL|Fluorescent_stick)|Light_glass|Lamp_glass|bulb|Lum_lamp3/.test(name)
+    )
+      mesh.material = glow
+    else
+      mesh.material = solid(
+        /Wire|Seal|Ventilation/i.test(name)
+          ? 0x4f606d
+          : /Pipes|Flange|pump|Console|Switch/i.test(name)
+            ? 0x768893
+            : /Construction\.002|Door_B.*Door|Railing/i.test(name)
+              ? 0xe7a651
+              : /Elevator|Construction|Locker|cupboard/i.test(name)
+                ? 0x94a4b0
+                : /board|Pallete|package|Fung|box|barrel/i.test(name)
+                  ? 0xb8ae9d
+                  : 0xd3d7da,
+      )
+  }
+  return sections.flatMap((id) =>
+    batchSection(
+      id,
+      meshes.filter((m) => m.userData.section === id),
+    ),
+  )
 }
