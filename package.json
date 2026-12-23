@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build --base=./",
+    "build:offline": "tsc --noEmit && node tools/pack/offline-html.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --experimental-strip-types --test tests/unit/*.test.mjs",
     "check": "tsc --noEmit && npm test && node tools/check.mjs",
