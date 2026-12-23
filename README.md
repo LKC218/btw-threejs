@@ -28,7 +28,7 @@ btw-web/
 │   ├── probe.mjs                  # Node 侧 GLB+BVH 射线探针
 │   ├── blender/                   # Blender 提取脚本（extract.py, details.py）
 │   ├── unity/                     # Unity 隔离导出与审计（unity-review.py, CorridorReview.cs, motion-graph.py, material-audit.py）
-│   └── pack/                      # 视觉包打包优化（corridor.py, ripples.py, lighting.py, textures.py）
+│   └── pack/                      # 视觉包打包优化（corridor.py, ripples.py, lighting.py, textures.py, offline-html.mjs）
 ├── tests/
 │   ├── unit/                      # 8 份 Node 单元与场景测试（npm test）
 │   └── e2e/                       # 10 份 Playwright 端到端视觉、音频与性能验证脚本
@@ -50,7 +50,7 @@ npm ci
 npm run dev
 ```
 
-在浏览器打开终端给出的本机地址。在 T3 Code 也可直接点「启动地堡漫游」，使用 5188 端口。不要双击 HTML。桌面浏览器需支持 WebGL 2。切站时先保证结构和碰撞可用，精修画面异步加载。地址末尾加 `?white` 可看白模。
+在浏览器打开终端给出的本机地址。在 T3 Code 也可直接点「启动地堡漫游」，使用 5188 端口。不要直接双击 `dist/index.html`。若需脱离服务器直接双击离线浏览，可执行 `npm run build:offline` 生成单文件 `artifacts/archive-bundle/btw-offline.html`（内嵌全部资产，仅限本地评审，不入 Git）。桌面浏览器需支持 WebGL 2。切站时先保证结构和碰撞可用，精修画面异步加载。地址末尾加 `?white` 可看白模。
 
 - 右上角可选自动画质、高画质（`?quality=high`）或低显存（`?lite`）。手动切换会刷新页面并回到起点。自动档遇到持续慢帧会关闭屏幕后期和浮尘，将像素比上限调到 1。低显存档还会把纹理宽高各减半。
 - 右上角声音开关或 V 键可静音，浏览器允许时记住偏好。开始探索或巡游后才启动声音，暂停、打开导览和失焦会停声。系统开启减少动态效果时，环境动画静止，按键控制直接生效。
@@ -82,7 +82,7 @@ python tests/e2e/performance.py --lite
 
 ## 资料与重建
 
-- **封存与经验**：[封存清单与快照](docs/archive/archive-manifest.md) 汇总终版实测指标、6 份资产清单、`artifacts/` 保留策略、本地冷备归档包（`artifacts/archive-bundle/`，不入 Git）与限制；[工程经验沉淀手册](docs/archive/lessons-learned.md) 记录跨软件坐标、二进制包/`GL_RG8` 显存优化、Unity 光照/APV 还原、流式零尖峰、Pointer Lock 防护、自动化测试体系及可直拷复用模块表；完整目录见[文档总导航](docs/README.md)。
+- **封存与经验**：[封存清单与快照](docs/archive/archive-manifest.md) 汇总终版实测指标、6 份资产清单、`artifacts/` 保留策略、单文件离线 HTML（`npm run build:offline`）与本地冷备归档包（`artifacts/archive-bundle/`，不入 Git）及限制；[工程经验沉淀手册](docs/archive/lessons-learned.md) 记录跨软件坐标、二进制包/`GL_RG8` 显存优化、Unity 光照/APV 还原、流式零尖峰、Pointer Lock 防护、自动化测试体系及可直拷复用模块表；完整目录见[文档总导航](docs/README.md)。
 - **近期阶段**：[第十一阶段](docs/phases/phase-11.md)（纹理显存与零尖峰精修）、[第十阶段](docs/phases/phase-10.md)（Unity 光照还原）、[第九阶段](docs/phases/phase-09.md)（材质、流光与水面；可用 `?review=upper#time=3`、`?review=entrance#time=5` 或 `?review=base&pool#time=1` 静态查验）、[第八阶段](docs/phases/phase-08.md)（沉浸与分档）、[第七阶段](docs/phases/phase-07.md)（五站漫游基线）。
 - **基础与专项**：[迁移方案](docs/architecture/migration.md)、[项目约定](AGENTS.md)、[鼠标与反射修复](docs/architecture/look-and-reflections.md)、[拼贴界面与操作](docs/architecture/roaming-ui.md)、[第一至五阶段记录](docs/README.md#阶段记录-docsphases) 与 [资源清单](docs/assets.json)。
 

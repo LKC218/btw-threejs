@@ -46,9 +46,10 @@ npm ci
 pip install -r requirements-dev.txt   # 仅运行 E2E 或重建资源时需要
 npm run dev                         # 默认 127.0.0.1（T3 Code 启动按钮使用 5188 端口）
 
-# 2. 静态检查、35 项单元与场景回归、6 份资产 SHA-256 校验与生产构建
+# 2. 静态检查、35 项单元与场景回归、6 份资产 SHA-256 校验与生产/离线单文件构建
 npm run check
 npm run build
+npm run build:offline               # 生成 artifacts/archive-bundle/btw-offline.html（可直接双击离线浏览）
 
 # 3. Playwright 端到端全量验收（内存映射 dist/，无需额外起服务）
 python tests/e2e/browser.py       # SwiftShader 交互、五站导览、窄屏、终点折返
@@ -88,10 +89,11 @@ python tests/e2e/performance.py   # 1080p 默认档全程巡游（可选 --high 
 | `artifacts/phase-10/art-*.png` | 8 张机位基线图 | **对比参考**（`corridor.py` 计算相对第十阶段改善） | **建议保留** |
 | `artifacts/phase-10/unity/*/lighting.json` | 3 份灯光/探针元数据 | **重建依赖**（`lighting.py` 重建可跳过 Unity 启动） | **建议保留** |
 | `artifacts/phase-11/` | 约 250.8 MiB（含 `baseline/` 构建快照） | **终版验收证据与回退基线** | **封存保留** |
-| `artifacts/archive-bundle/` | `btw-web-refs-phase11.zip` + `btw-web-dist-phase11.zip` | **离线冷备包与独立静态演示包** | **封存冷备**（可拷出仓库异地保存） |
+| `artifacts/archive-bundle/` | `btw-offline.html` + `btw-web-refs-phase11.zip` + `btw-web-dist-phase11.zip` | **单文件离线浏览 HTML、基准冷备包与独立静态演示包** | **封存冷备**（可拷出仓库异地保存；含本地评审资产，禁止公开分发） |
 | `artifacts/phase-07`（除 `reference/`）、`phase-08`、`reflection/` | 历史阶段截图与报告 | 历史档案（约 280+ MiB） | 磁盘紧张时可先外部归档后清理 |
 
-- **恢复基准测试与离线演示**：若在新机器仅克隆了 Git 仓库，将 `btw-web-refs-phase11.zip` 解压至仓库根目录即可直接运行 `corridor.py`、`materials.py` 等全部视觉/光照回归测试；将 `btw-web-dist-phase11.zip` 解压后执行 `python -m http.server 5188 -d dist`（仅限本地评审演示，**勿双击 `index.html`**），即可脱离 Node.js 直接运行终版地堡漫游。
+- **单文件离线浏览（方案 A）**：执行 `npm run build:offline` 生成 `artifacts/archive-bundle/btw-offline.html`（将 CSS、JS IIFE 与 6 份资产内联至单文件，无须任何服务端即可直接用桌面 Chrome / Edge 通过 `file://` 双击打开；受 `local-review-only` 限制仅限本地离线演示，勿对外公开发布）。
+- **恢复基准测试与离线静态演示**：若在新机器仅克隆了 Git 仓库，将 `btw-web-refs-phase11.zip` 解压至仓库根目录即可直接运行 `corridor.py`、`materials.py` 等全部视觉/光照回归测试；将 `btw-web-dist-phase11.zip` 解压后执行 `python -m http.server 5188 -d dist`（仅限本地评审演示，**勿双击 `dist/index.html`**），即可脱离 Node.js 直接运行终版地堡漫游。
 
 ## 六、授权边界与已知未验证项
 
